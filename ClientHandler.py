@@ -46,7 +46,7 @@ class ClientHandler(threading.Thread):
     def __process(self, msg):
         command = msg.command
         if command == "PING":
-            return ProtocolMessage("PONG")
+            return ProtocolMessage("PING", "PONG")
         elif command == "ECHO":
             return ProtocolMessage("ECHO", msg.data)
         elif command == "TIME":

@@ -25,7 +25,7 @@ class Protocol:
     @staticmethod
     def receive(sock: socket.socket) -> ProtocolMessage:
         # קריאת כותרת האורך
-        length_bytes = Protocol.__recv_exact(sock, Protocol.HEADER_SIZE)
+        length_bytes = Protocol._recv_exact(sock, Protocol.HEADER_SIZE)
         if not length_bytes:
             return None
 

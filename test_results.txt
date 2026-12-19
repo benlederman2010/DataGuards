@@ -1,0 +1,26 @@
+> python init_db.py
+
+> python exercise.py
+Database: vault.db
+Stored file IDs: [1, 2, 3, 4, 5, 6]
+Stored user IDs: [1, 2, 3, 4]
+Test user IDs: [5, 6] Test file ID: 7
+Unauthorized download blocked
+Client restore SHA256 verified
+Users: [(1, 'alice', datetime.datetime(2026, 12, 19, 21, 42, 53, 961043)), (2, 'bob', datetime.datetime(2026, 12, 19, 21, 42, 54, 152197)), (3, 'carol', datetime.datetime(2026, 12, 19, 21, 42, 54, 343792)), (4, 'dan', datetime.datetime(2026, 12, 19, 21, 42, 54, 532400)), (6, 'exercise_bbfaaa563063_guest', datetime.datetime(2026, 12, 19, 23, 28, 55, 955690)), (5, 'exercise_bbfaaa563063_owner', datetime.datetime(2026, 12, 19, 23, 28, 55, 676448))]
+Owner files: [(7, 'sample.txt', 9)]
+Folder: [(7, 'sample.txt', '/school/', 9), (1, 'sample0.txt', '/school/', 16), (2, 'sample1.txt', '/school/', 16), (3, 'sample2.txt', '/school/', 16), (4, 'sample3.txt', '/school/', 16), (5, 'sample4.txt', '/school/', 16), (6, 'sample5.txt', '/school/', 16)]
+Download users: [(6, 'exercise_bbfaaa563063_guest')]
+Viewable: [(7, 'sample.txt', '/school/', 9, 5)]
+Counts: [(1, 'alice', 2), (2, 'bob', 2), (3, 'carol', 1), (4, 'dan', 1), (6, 'exercise_bbfaaa563063_guest', 0), (5, 'exercise_bbfaaa563063_owner', 1)]
+Benchmark: {'database': 'vault.db', 'save_ms': 7.9, 'read_ms': 1.88, 'db_before': 24576, 'db_after': 1073152, 'content_bytes': 1048576, 'sha256_equal': True, 'list_files': 21, 'metadata_ms': 5.47, 'with_blob_ms': 10.14, 'blob_bytes_loaded': 6291456}
+CRUD completed
+Temporary exercise records removed
+
+> python -m pytest -q
+.......................                                                  [100%]
+23 passed in 7.02s
+
+> python init_db.py
+
+Existing database rows unchanged.

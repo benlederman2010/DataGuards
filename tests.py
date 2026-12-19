@@ -14,17 +14,25 @@ PORT = 8005
 
 @pytest.fixture(scope="module", autouse=True)
 def run_server():
-    """פתיחת השרת ברקע לפני הרצת הבדיקות"""
-
-    def server_thread_func():
-        server = NetworkServer(host=HOST, port=PORT)
-        server.start()
-
-    thread = threading.Thread(target=server_thread_func, daemon=True)
+    server = NetworkServer(ip=HOST, port=PORT)
+    thread = threading.Thread(target=server.start, daemon=True)
     thread.start()
-    time.sleep(0.2)  # המתנה קצרה לעליית השרת
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        try:
+            with socket.create_connection((HOST, PORT), timeout=0.2):
+                break
+        except OSError:
+            if not thread.is_alive():
+                pytest.fail("Server failed to start")
+            time.sleep(0.05)
+    else:
+        server.stop()
+        thread.join(timeout=2)
+        pytest.fail("Server did not start")
     yield
-
+    server.stop()
+    thread.join(timeout=2)
 
 def get_client_socket():
     """פונקציית עזר ליצירת חיבור לקוח"""
@@ -153,3 +161,4 @@ def test_chunked_tcp_message():
     assert response is not None
     assert response.command == "ECHO"
     assert response.data == "SplitTCPPayloadData"
+

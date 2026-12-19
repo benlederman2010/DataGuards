@@ -1,3 +1,5 @@
+"""נרמול נתיבי תיקיות לוגיים בכספת."""
+
 
 def normalize_path(path):
     """
@@ -29,3 +31,6 @@ if __name__ == "__main__":
     print(normalize_path("לימודים//פייתון"))
     print(normalize_path("/תמונות//חופשה/"))
     print(normalize_path("/"))
+
+# Worksheet name, kept alongside the existing API.
+normalize_folder_path = normalize_path

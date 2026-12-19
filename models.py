@@ -1,9 +1,12 @@
+"""מודלי ORM למשתמשים, לקבצים ולהרשאות בכספת."""
+
 from sqlalchemy import Column, Integer, String, LargeBinary, ForeignKey, Boolean, DateTime, UniqueConstraint
 from datetime import datetime
 from database import Base
 from sqlalchemy.orm import relationship
 
 class VaultFile(Base):
+    """קובץ בכספת, כולל תוכן בינארי, בעלים ונתיב לוגי."""
     __tablename__ = "files"
     id = Column(Integer, primary_key=True)
     owner_id = Column(Integer, ForeignKey("users.id"), nullable=False)
@@ -15,9 +18,10 @@ class VaultFile(Base):
     updated_at = Column(DateTime, nullable=False, default=datetime.now, onupdate=datetime.now)
 
     owner = relationship("VaultUser", back_populates="files")
-    permissions = relationship("FilePermission", back_populates="file")
+    permissions = relationship("FilePermission", back_populates="file", cascade="all, delete-orphan")
 
 class VaultUser(Base):
+    """משתמש בכספת ופרטי החשבון שלו."""
     __tablename__ = "users"
     id = Column(Integer, primary_key=True)
     username = Column(String(50), nullable=False, unique=True)
@@ -29,6 +33,7 @@ class VaultUser(Base):
     permissions = relationship("FilePermission", back_populates="user")
 
 class FilePermission(Base):
+    """הרשאות אישיות של משתמש לקובץ מסוים."""
     __tablename__ = "file_permissions"
 
     id = Column(Integer, primary_key=True)
@@ -43,3 +48,6 @@ class FilePermission(Base):
 
     user = relationship("VaultUser", back_populates="permissions")
     file = relationship("VaultFile", back_populates="permissions")
+
+# Names used in the worksheet and in earlier project code refer to the same model.
+User = VaultUser

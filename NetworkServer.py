@@ -36,6 +36,14 @@ class NetworkServer:
         finally:
             self.__shutdown()
 
+    def stop(self):
+        self.__running = False
+        try:
+            self.__server.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+        self.__server.close()
+
     def remove_handler(self, handler: ClientHandler):
         with self.__lock:
             if handler in self.__handlers:
