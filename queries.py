@@ -1,4 +1,4 @@
-# queries.py - שש שאילתות READ (תלמיד 4)
+# queries.py - שש שאילתות READ
 # עיקרון: בוחרים רק עמודות מטא-דאטה. אף שאילתה לא מביאה את VaultFile.content.
 from sqlalchemy import select, func, or_
 from database import SessionLocal
