@@ -13,6 +13,7 @@ class ClientHandler(threading.Thread):
         self.__address = client_address
         self.__server = server
         self.name = f"Client - {client_address[0]}:{client_address[1]}"
+        self.__user_id = None
 
     def run(self):
         try:
@@ -32,7 +33,7 @@ class ClientHandler(threading.Thread):
                 if not msg:
                     break
 
-                print(f"Received from {self.__address}: {msg}")
+                print(f"Received from {self.__address}: {msg.command}")
                 response = self.__process(msg)
 
                 if not self.__reply(response) or response.command == "BYE":
@@ -56,6 +57,11 @@ class ClientHandler(threading.Thread):
             return ProtocolMessage("BYE", "Connection closed")
         elif command == "CLIENTS":
             return ProtocolMessage("CLIENTS", str(self.__server.client_count()))
+        elif command == "LOGOUT":
+            if self.__user_id is None:
+                return ProtocolMessage("ERROR", "NOT_AUTHENTICATED")
+            self.__user_id = None
+            return ProtocolMessage("LOGOUT", "OK")
         else:
             return ProtocolMessage("ERROR", f"Unknown command '{command}'")
 

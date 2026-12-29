@@ -8,8 +8,9 @@ class Protocol:
     HEADER_SIZE: int = 4
     BYTE_ORDER: Literal["little", "big"] = "big"
     MAX_LENGTH: int = 2 ** 32 - 1
-    COMMANDS: list[str] = ["TIME", "ECHO", "PING", "EXIT", "CLIENTS"]
-    COMMANDS_WITH_DATA: list[str] = ["ECHO"]
+    COMMANDS: list[str] = ["TIME", "ECHO", "PING", "EXIT", "CLIENTS",
+                           "REGISTER", "LOGIN", "LOGOUT"]
+    COMMANDS_WITH_DATA: list[str] = ["ECHO", "REGISTER", "LOGIN"]
 
     @staticmethod
     def send(sock: socket.socket, message: ProtocolMessage) -> None:
