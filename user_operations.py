@@ -6,28 +6,31 @@ import secrets
 from sqlalchemy.exc import IntegrityError
 from database import SessionLocal
 from models import VaultUser
+import bcrypt
 
 ITERATIONS = 600_000
 
 
 def hash_password(password):
-    """יוצר גיבוב סיסמה עם מלח אקראי באמצעות PBKDF2."""
+    """יוצר גיבוב סיסמה עם מלח אקראי באמצעות bcrypt."""
     if not isinstance(password, str) or not password:
         raise ValueError("Password cannot be empty")
-    salt = secrets.token_bytes(16)
-    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, ITERATIONS)
-    return f"pbkdf2_sha256${ITERATIONS}${salt.hex()}${digest.hex()}"
+    password_bytes = password.encode("utf-8")
+    if len(password_bytes) > 72:
+        raise ValueError("Password cannot exceed 72 bytes")
+    hashed = bcrypt.hashpw(password_bytes, bcrypt.gensalt())
+    return hashed.decode("utf-8")
 
 
 def verify_password(password, encoded):
     """משווה סיסמה לגיבוב השמור באופן בטוח."""
     try:
-        algorithm, rounds, salt, expected = encoded.split("$")
-        if algorithm != "pbkdf2_sha256" or int(rounds) != ITERATIONS:
+        if not isinstance(password, str) or not isinstance(encoded, str):
             return False
-        digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"),
-                                     bytes.fromhex(salt), int(rounds))
-        return hmac.compare_digest(digest.hex(), expected)
+        password_bytes = password.encode("utf-8")
+        if len(password_bytes) > 72:
+            return False
+        return bcrypt.checkpw(password_bytes, encoded.encode("utf-8"))
     except (AttributeError, TypeError, ValueError):
         return False
 
@@ -52,8 +55,10 @@ def create_user(username, password):
 
 def authenticate(username, password):
     """מחזיר מזהה של משתמש פעיל כאשר הסיסמה תואמת."""
+    if not isinstance(username, str) or not username.strip():
+        return None
     with SessionLocal() as session:
-        user = session.query(VaultUser).filter_by(username=username, is_active=True).first()
+        user = session.query(VaultUser).filter_by(username=username.strip(), is_active=True).first()
         if user and verify_password(password, user.password_hash):
             return user.id
         return None

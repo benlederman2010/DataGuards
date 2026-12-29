@@ -1,9 +1,12 @@
+import json
 import threading
 import socket
+from datetime import datetime
+
 from Protocol import Protocol
 from ProtocolMessage import ProtocolMessage
 from ProtocolError import ProtocolError
-from datetime import datetime
+from auth_service import register, login
 
 
 class ClientHandler(threading.Thread):
@@ -19,6 +22,7 @@ class ClientHandler(threading.Thread):
         try:
             self.__serve()
         finally:
+            self.__user_id = None
             try:
                 self.__sock.close()
             except OSError:
@@ -44,6 +48,23 @@ class ClientHandler(threading.Thread):
             except (socket.error, OSError):
                 break
 
+    def __parse_credentials(self, raw_data):
+        try:
+            data = json.loads(raw_data)
+        except json.JSONDecodeError:
+            return None, None
+
+        if not isinstance(data, dict):
+            return None, None
+
+        username = data.get("username")
+        password = data.get("password")
+
+        if not isinstance(username, str) or not isinstance(password, str):
+            return None, None
+
+        return username, password
+
     def __process(self, msg):
         command = msg.command
         if command == "PING":
@@ -57,6 +78,28 @@ class ClientHandler(threading.Thread):
             return ProtocolMessage("BYE", "Connection closed")
         elif command == "CLIENTS":
             return ProtocolMessage("CLIENTS", str(self.__server.client_count()))
+        elif command == "REGISTER":
+            username, password = self.__parse_credentials(msg.data)
+            if username is None:
+                return ProtocolMessage("ERROR", "INVALID_REQUEST")
+
+            ok, result = register(username, password)
+            if ok:
+                return ProtocolMessage("REGISTER", "OK")
+            return ProtocolMessage("ERROR", result)
+        elif command == "LOGIN":
+            if self.__user_id is not None:
+                return ProtocolMessage("ERROR", "INVALID_REQUEST")
+
+            username, password = self.__parse_credentials(msg.data)
+            if username is None:
+                return ProtocolMessage("ERROR", "INVALID_REQUEST")
+
+            ok, result = login(username, password)
+            if ok:
+                self.__user_id = result
+                return ProtocolMessage("LOGIN", "OK")
+            return ProtocolMessage("ERROR", result)
         elif command == "LOGOUT":
             if self.__user_id is None:
                 return ProtocolMessage("ERROR", "NOT_AUTHENTICATED")
